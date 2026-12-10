@@ -1,0 +1,6 @@
+scenario_id,description,confirmed_stock,true_burn_per_day,true_runway_days,m41_zero_pad_burn,m41_zero_pad_runway,m42_burn_per_day,m42_runway_days,m42_risk,m42_data_reliability,m42_uncertainty,burn_error_m41,burn_error_m42
+MD_01_genuine_zero_demand,Intermittent 30u burst every 5d with explicit 0-rows + fresh 1d shelf verification,140,6.0,23.3,6.0,23.3,6.0,23.3,LOW,INTERMITTENT,HIGH,0.0,0.0
+MD_02_missing_reporting_days,25/d demand with 12-day internal missing-log blackout (no 0-rows) and 1d verification,150,25.0,6.0,15.0,10.0,25.0,6.0,HIGH,REPORTING_GAP,HIGH,10.0,0.0
+MD_03_facility_reporting_outage,30/d steady demand followed by 14-day complete trailing telemetry outage (no 0-rows),180,30.0,6.0,16.0,11.2,30.0,6.0,HIGH,REPORTING_GAP,HIGH,14.0,0.0
+MD_04_delayed_data_sync,"Physical count synced 9d ago with 4 unlogged trailing days (no 0-rows), 22/d burn",110,22.0,5.0,19.07,5.8,22.0,5.0,HIGH,DELAYED_SYNC,HIGH,2.93,0.0
+MD_05_partial_inventory_update,"Batch A fresh (1d, 80u); Batch B quarantined/12d unverified (200u); 4d drop after daily logs",80,20.0,4.0,17.33,4.6,20.0,4.0,HIGH,REPORTING_GAP,HIGH,2.67,0.0

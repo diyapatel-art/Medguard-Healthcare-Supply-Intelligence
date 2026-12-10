@@ -1,0 +1,7 @@
+scale,operation,sql_queries,latency_ms
+5_facilities,redistribution_options,11,18.86
+5_facilities,counterfactual_decisions,16,15.75
+5_facilities,digital_twin_demand_spike,13,24.52
+25_facilities,redistribution_options,11,19.09
+25_facilities,counterfactual_decisions,16,15.97
+25_facilities,digital_twin_demand_spike,13,27.47

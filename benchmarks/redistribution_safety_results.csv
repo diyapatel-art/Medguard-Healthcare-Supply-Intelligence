@@ -1,0 +1,14 @@
+domain,case_id,invariant_or_rule,expected,observed,passed
+TRUTH_ENGINE,TE01_negative_inventory,Reject negative inventory; explain issue & correction,422 IMPOSSIBLE_STOCK,blocked=True (Impossible stock detected: resulting quantity (-64) cannot b),True
+TRUTH_ENGINE,TE02_duplicate_transaction,Block duplicate transaction_ref to prevent double counting,409 DUPLICATE_TRANSACTION,blocked=True,True
+TRUTH_ENGINE,TE03_expiry_contradiction,Invalid expiry <= mfg excluded from transferable stock,confirmed=0 & blocks_transfer=True,"confirmed=0, blocks=True",True
+TRUTH_ENGINE,TE04_unexplained_jump,Quarantined jump excluded from transferable stock,"reported=900, confirmed=0","reported=900, confirmed=0",True
+TRUTH_ENGINE,TE05_stale_verification,Stale stock (>=30d) excluded from transferable stock,"reported=480, confirmed=0","reported=480, confirmed=0",True
+TRUTH_ENGINE,TE06_multi_anomaly_record,Multiple anomalies on same record flagged & confirmed=0 with action guidance,EXPIRY_CONTRADICTION+STALE_INVENTORY & confirmed=0,"types=['EXPIRY_CONTRADICTION', 'STALE_INVENTORY'], confirmed=0, guided=True",True
+REDISTRIBUTION,RD01_genuine_surplus_safety_reserve,Invariant #1: Donor never falls below protected reserve (safety + lead demand),All sources remaining >= protected,"sources=3, ok=True",True
+REDISTRIBUTION,RD02_insufficient_surplus_rejected,Invariant #1/#7: Insufficient surplus rejected with explanation,CHC-WEST-01 rejected with 'Insufficient surplus',Insufficient surplus: confirmed stock (35) does not exceed protected reserve (40,True
+REDISTRIBUTION,RD03_recipient_no_need_blocked,Invariant #3: Zero-need recipient blocked in automated redistribution planning,"feasible=False, target=0","feasible=False, target=0",True
+REDISTRIBUTION,RD04_near_expiry_consumable_cap,Invariant #4: Near-expiry batch capped to receiver consumable quantity,recommended_qty <= 145,qty=145,True
+REDISTRIBUTION,RD05_stale_source_rejected,Invariant #2: Stale/unverified/quarantined stock excluded cleanly,PHC-SOUTH-01 Metformin rejected (STALE),No confirmed transferable stock (480 units excluded: Batch B-MET-26A status=STAL,True
+REDISTRIBUTION,RD06_cold_chain_restriction,Invariant #5: Non-cold-chain recipient blocked for COLD_CHAIN insulin,feasible=False with COLD_CHAIN block,"feasible=False, reason=Receiving facility Eastside Primary Health Centre [SYNTHETIC] is not certified for COLD_CHAIN storage.",True
+CONCURRENCY,RD07_concurrent_approval_no_double_alloc,Invariant #6: Simultaneous approvals cannot double-allocate or breach safety stock,"statuses=[200, 409] & remaining >= 90","statuses=[200, 409], remaining=140",True

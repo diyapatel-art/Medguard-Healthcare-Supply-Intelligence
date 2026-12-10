@@ -1,0 +1,31 @@
+{
+  "service_query": {
+    "cmd": "sc.exe query postgresql-x64-18",
+    "returncode": 0,
+    "stdout": "SERVICE_NAME: postgresql-x64-18 \n        TYPE               : 10  WIN32_OWN_PROCESS  \n        STATE              : 4  RUNNING \n                                (STOPPABLE, PAUSABLE, ACCEPTS_SHUTDOWN)\n        WIN32_EXIT_CODE    : 0  (0x0)\n        SERVICE_EXIT_CODE  : 0  (0x0)\n        CHECKPOINT         : 0x0\n        WAIT_HINT          : 0x0",
+    "stderr": ""
+  },
+  "pg_isready": {
+    "cmd": "C:\\Program Files\\PostgreSQL\\18\\bin\\pg_isready.exe -h 127.0.0.1 -p 5432",
+    "returncode": 0,
+    "stdout": "127.0.0.1:5432 - accepting connections",
+    "stderr": ""
+  },
+  "psql_no_pw": {
+    "cmd": "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe -h 127.0.0.1 -p 5432 -U postgres -w -c SELECT 1;",
+    "returncode": 2,
+    "stdout": "",
+    "stderr": "psql: error: connection to server at \"127.0.0.1\", port 5432 failed: fe_sendauth: no password supplied"
+  },
+  "docker_ps": {
+    "cmd": "docker ps",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+  },
+  "medguard_database_url_env_set": false,
+  "backend_env_file_exists": false,
+  "alembic_sqlite_verified": true,
+  "postgresql_execution_verified": false,
+  "honest_blocker": "Local PostgreSQL 18 service runs on 127.0.0.1:5432 and accepts connections, but requires interactive password auth (fe_sendauth: no password supplied), MEDGUARD_DATABASE_URL / backend/.env is unset, and Docker Desktop engine daemon is not running."
+}

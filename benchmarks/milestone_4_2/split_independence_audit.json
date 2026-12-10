@@ -1,0 +1,31 @@
+{
+  "split_counts": {
+    "DEV": 24,
+    "CALIBRATION": 30,
+    "FINAL_TEST": 40
+  },
+  "disjoint_ids": true,
+  "final_test_zero_leakage_tested_n": 40,
+  "final_test_leakage_failures": [],
+  "reproducibility_exact_match_vs_m41_csv": true,
+  "supplier_delay_collinearity_check": {
+    "5_supplier_delay": {
+      "min_rel": 0.7,
+      "max_rel": 0.77,
+      "base_mae": 5.0,
+      "m42_mae": 5.0
+    },
+    "6_variable_lead_time": {
+      "min_rel": 0.76,
+      "max_rel": 0.84,
+      "base_mae": 0.53,
+      "m42_mae": 0.53
+    },
+    "8_incoming_orders": {
+      "min_rel": 0.95,
+      "max_rel": 0.95,
+      "base_mae": 0.0,
+      "m42_mae": 0.0
+    }
+  }
+}

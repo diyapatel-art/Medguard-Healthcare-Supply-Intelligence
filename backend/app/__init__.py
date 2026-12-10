@@ -1,0 +1,1 @@
+"""MEDGUARD backend application package."""

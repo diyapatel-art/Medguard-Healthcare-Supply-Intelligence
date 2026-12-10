@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" style="font-family:Inter,Arial,sans-serif;background:#FBF9F4;">
+<rect x="1" y="1" width="918" height="438" rx="12" fill="#FFFFFF" stroke="#D8D2C5"/>
+<text x="28" y="36" font-size="18" font-weight="700" fill="#343B35">Stockout Prediction vs Ground-Truth Runway Error (Days)</text>
+<text x="28" y="56" font-size="12" fill="#6D766E">Deterministic 30-day baseline vs independent ground-truth ledger (0 data leakage; synthetic data)</text>
+<line x1="210.0" y1="82" x2="210.0" y2="398" stroke="#ECE7DC" stroke-width="1"/>
+<text x="210.0" y="416" text-anchor="middle" font-size="11" fill="#6D766E">0.0d</text>
+<line x1="377.5" y1="82" x2="377.5" y2="398" stroke="#ECE7DC" stroke-width="1"/>
+<text x="377.5" y="416" text-anchor="middle" font-size="11" fill="#6D766E">7.5d</text>
+<line x1="545.0" y1="82" x2="545.0" y2="398" stroke="#ECE7DC" stroke-width="1"/>
+<text x="545.0" y="416" text-anchor="middle" font-size="11" fill="#6D766E">15.0d</text>
+<line x1="712.5" y1="82" x2="712.5" y2="398" stroke="#ECE7DC" stroke-width="1"/>
+<text x="712.5" y="416" text-anchor="middle" font-size="11" fill="#6D766E">22.5d</text>
+<line x1="880.0" y1="82" x2="880.0" y2="398" stroke="#ECE7DC" stroke-width="1"/>
+<text x="880.0" y="416" text-anchor="middle" font-size="11" fill="#6D766E">30.0d</text>
+<rect x="660" y="22" width="12" height="12" rx="2" fill="#3D6D67"/>
+<text x="678" y="32" font-size="11" fill="#343B35">Predicted Days</text>
+<rect x="780" y="22" width="12" height="12" rx="2" fill="#C48A28"/>
+<text x="798" y="32" font-size="11" fill="#343B35">Actual Days</text>
+<text x="202" y="94.3" text-anchor="end" font-size="11" fill="#343B35">S01A_stable_critical</text>
+<rect x="210" y="86.0" width="100.5" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="94.3" width="100.5" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="116.9" text-anchor="end" font-size="11" fill="#343B35">S01B_stable_safe</text>
+<rect x="210" y="108.6" width="670.0" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="116.9" width="670.0" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="139.4" text-anchor="end" font-size="11" fill="#343B35">S02A_intermittent_with_zer</text>
+<rect x="210" y="131.1" width="232.3" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="139.4" width="314.9" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="162.0" text-anchor="end" font-size="11" fill="#343B35">S02B_intermittent_missing_</text>
+<rect x="210" y="153.7" width="111.7" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="162.0" width="647.7" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="184.6" text-anchor="end" font-size="11" fill="#343B35">S03A_sudden_3x_spike</text>
+<rect x="210" y="176.3" width="402.0" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="184.6" width="134.0" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="207.1" text-anchor="end" font-size="11" fill="#343B35">S03B_recent_ramp_before_t0</text>
+<rect x="210" y="198.9" width="230.0" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="207.1" width="102.7" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="229.7" text-anchor="end" font-size="11" fill="#343B35">S04A_seasonal_low_runway</text>
+<rect x="210" y="221.4" width="131.8" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="229.7" width="84.9" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="252.3" text-anchor="end" font-size="11" fill="#343B35">S04B_seasonal_buffer_adequ</text>
+<rect x="210" y="244.0" width="498.0" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="252.3" width="446.7" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="274.9" text-anchor="end" font-size="11" fill="#343B35">S05A_po_delayed_past_runou</text>
+<rect x="210" y="266.6" width="335.0" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="274.9" width="111.7" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="297.4" text-anchor="end" font-size="11" fill="#343B35">S05B_po_slight_delay_withi</text>
+<rect x="210" y="289.1" width="379.7" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="297.4" width="379.7" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="320.0" text-anchor="end" font-size="11" fill="#343B35">S06A_variable_lead_time_un</text>
+<rect x="210" y="311.7" width="160.8" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="320.0" width="160.8" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="342.6" text-anchor="end" font-size="11" fill="#343B35">S06B_variable_lead_time_wi</text>
+<rect x="210" y="334.3" width="410.9" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="342.6" width="408.7" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="365.1" text-anchor="end" font-size="11" fill="#343B35">S07A_unverified_excluded_p</text>
+<rect x="210" y="356.9" width="149.6" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="365.1" width="89.3" height="6.3" rx="3" fill="#C48A28"/>
+<text x="202" y="387.7" text-anchor="end" font-size="11" fill="#343B35">S07B_quarantined_excluded_</text>
+<rect x="210" y="379.4" width="22.3" height="6.3" rx="3" fill="#3D6D67"/>
+<rect x="210" y="387.7" width="22.3" height="6.3" rx="3" fill="#C48A28"/>
+</svg>

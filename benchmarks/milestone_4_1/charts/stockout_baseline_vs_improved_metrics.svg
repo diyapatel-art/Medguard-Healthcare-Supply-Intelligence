@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="380" viewBox="0 0 840 380" style="font-family:Inter,Arial,sans-serif;background:#FBF9F4;">
+<rect x="1" y="1" width="838" height="378" rx="12" fill="#FFFFFF" stroke="#D8D2C5"/>
+<text x="26" y="34" font-size="17" font-weight="700" fill="#343B35">Untouched FINAL_TEST (N=40): Baseline vs Milestone 4.1 Improved</text>
+<text x="26" y="54" font-size="12" fill="#6D766E">Lower MAE/RMSE is better; higher Precision/Recall/F1 is better (held-out synthetic ledgers)</text>
+<rect x="570" y="22" width="12" height="12" rx="2" fill="#C48A28"/>
+<text x="588" y="32" font-size="11" fill="#343B35">Baseline (M4)</text>
+<rect x="685" y="22" width="12" height="12" rx="2" fill="#3D6D67"/>
+<text x="703" y="32" font-size="11" fill="#343B35">Improved (M4.1)</text>
+<line x1="70" y1="325.0" x2="800" y2="325.0" stroke="#ECE7DC"/>
+<line x1="70" y1="265.8" x2="800" y2="265.8" stroke="#ECE7DC"/>
+<line x1="70" y1="206.5" x2="800" y2="206.5" stroke="#ECE7DC"/>
+<line x1="70" y1="147.2" x2="800" y2="147.2" stroke="#ECE7DC"/>
+<line x1="70" y1="88.0" x2="800" y2="88.0" stroke="#ECE7DC"/>
+<rect x="98.0" y="106.2" width="42" height="218.8" rx="4" fill="#C48A28"/>
+<rect x="146.0" y="88.0" width="42" height="237.0" rx="4" fill="#3D6D67"/>
+<text x="119.0" y="101.2" text-anchor="middle" font-size="10" fill="#343B35">92.3%</text>
+<text x="167.0" y="83.0" text-anchor="middle" font-size="10" fill="#343B35">100.0%</text>
+<text x="143.0" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#343B35">Precision</text>
+<rect x="244.0" y="211.2" width="42" height="113.8" rx="4" fill="#C48A28"/>
+<rect x="292.0" y="135.4" width="42" height="189.6" rx="4" fill="#3D6D67"/>
+<text x="265.0" y="206.2" text-anchor="middle" font-size="10" fill="#343B35">48.0%</text>
+<text x="313.0" y="130.4" text-anchor="middle" font-size="10" fill="#343B35">80.0%</text>
+<text x="289.0" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#343B35">Recall</text>
+<rect x="390.0" y="175.2" width="42" height="149.8" rx="4" fill="#C48A28"/>
+<rect x="438.0" y="114.3" width="42" height="210.7" rx="4" fill="#3D6D67"/>
+<text x="411.0" y="170.2" text-anchor="middle" font-size="10" fill="#343B35">63.2%</text>
+<text x="459.0" y="109.3" text-anchor="middle" font-size="10" fill="#343B35">88.9%</text>
+<text x="435.0" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#343B35">F1 Score</text>
+<rect x="536.0" y="267.6" width="42" height="57.4" rx="4" fill="#C48A28"/>
+<rect x="584.0" y="283.8" width="42" height="41.2" rx="4" fill="#3D6D67"/>
+<text x="557.0" y="262.6" text-anchor="middle" font-size="10" fill="#343B35">2.42d</text>
+<text x="605.0" y="278.8" text-anchor="middle" font-size="10" fill="#343B35">1.74d</text>
+<text x="581.0" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#343B35">MAE (×10)</text>
+<rect x="682.0" y="203.9" width="42" height="121.1" rx="4" fill="#C48A28"/>
+<rect x="730.0" y="234.9" width="42" height="90.1" rx="4" fill="#3D6D67"/>
+<text x="703.0" y="198.9" text-anchor="middle" font-size="10" fill="#343B35">5.11d</text>
+<text x="751.0" y="229.9" text-anchor="middle" font-size="10" fill="#343B35">3.80d</text>
+<text x="727.0" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#343B35">RMSE (×10)</text>
+</svg>

@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: medguard-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: medguard
+      POSTGRES_PASSWORD: medguard_dev_password_change_me
+      POSTGRES_DB: medguard
+    ports:
+      - "5432:5432"
+    volumes:
+      - medguard_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medguard -d medguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  medguard_pgdata:

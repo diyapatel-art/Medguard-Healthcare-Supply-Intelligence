@@ -1,0 +1,4 @@
+split,mode,n,mae_projected,rmse_projected,mae_confirmed,tp,fp,fn,tn,precision,recall,f1
+M44_HELDOUT,INCOMING_CREDIT_ENABLED (M44),72,3.67,6.4,0.53,52,2,0,18,0.963,1.0,0.981
+M44_HELDOUT,INCOMING_CREDIT_DISABLED (exclude_incoming=True),72,2.64,5.17,0.53,52,9,0,11,0.852,1.0,0.92
+M44_HELDOUT,OLD_M43_CREDIT_ENABLED,72,5.8,7.98,0.72,20,9,32,11,0.69,0.385,0.494

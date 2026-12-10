@@ -1,0 +1,26 @@
+module,scenario_id,strategy_or_type,feasible,shortage_days_or_after,shortage_units_before,shortage_units_after,procurement_cost_inr,transport_cost_inr,total_cost_inr,delivery_time_hours,expiry_or_mitigation,source_risk_or_affected,recommended_or_deterministic,finding
+COUNTERFACTUAL,CF01_urgent_shortage_with_surplus,DO_NOTHING,True,12.0,36,36,0.0,0.0,0.0,,LOW,NONE,False,REDISTRIBUTE
+COUNTERFACTUAL,CF01_urgent_shortage_with_surplus,REDISTRIBUTE,True,0.0,36,258,0.0,466.0,466.0,0.63,REDUCED_VIA_FEFO,NONE,True,REDISTRIBUTE
+COUNTERFACTUAL,CF01_urgent_shortage_with_surplus,PROCURE,True,2.0,36,258,1443.0,450.0,1893.0,96.0,LOW,NONE,False,REDISTRIBUTE
+COUNTERFACTUAL,CF01_urgent_shortage_with_surplus,HYBRID,True,0.0,36,258,819.0,916.0,1735.0,0.63,REDUCED_VIA_FEFO,NONE,False,REDISTRIBUTE
+COUNTERFACTUAL,CF02_well_stocked_no_shortage,DO_NOTHING,True,0.0,1370,1370,0.0,0.0,0.0,,LOW,NONE,True,DO_NOTHING
+COUNTERFACTUAL,CF02_well_stocked_no_shortage,REDISTRIBUTE,False,0.0,1370,1370,0.0,0.0,0.0,,LOW,BLOCKED,False,DO_NOTHING
+COUNTERFACTUAL,CF02_well_stocked_no_shortage,PROCURE,True,0.0,1370,1762,2548.0,450.0,2998.0,96.0,LOW,NONE,False,DO_NOTHING
+COUNTERFACTUAL,CF02_well_stocked_no_shortage,HYBRID,False,0.0,1370,1762,2548.0,450.0,2998.0,96.0,LOW,NONE,False,DO_NOTHING
+COUNTERFACTUAL,CF03_cold_chain_blocked_procure_slow,DO_NOTHING,True,14.0,0,0,0.0,0.0,0.0,,LOW,NONE,False,PROCURE
+COUNTERFACTUAL,CF03_cold_chain_blocked_procure_slow,REDISTRIBUTE,False,14.0,0,0,0.0,0.0,0.0,,LOW,BLOCKED,False,PROCURE
+COUNTERFACTUAL,CF03_cold_chain_blocked_procure_slow,PROCURE,True,5.0,0,48,20160.0,450.0,20610.0,120.0,LOW,NONE,True,PROCURE
+COUNTERFACTUAL,CF03_cold_chain_blocked_procure_slow,HYBRID,False,5.0,0,48,20160.0,450.0,20610.0,120.0,LOW,NONE,False,PROCURE
+COUNTERFACTUAL,CF04_cost_exceeds_avoided_shortage_value,DO_NOTHING,True,14.0,0,0,0.0,0.0,0.0,,LOW,NONE,False,REDISTRIBUTE (avoided_val=INR 60.0)
+COUNTERFACTUAL,CF04_cost_exceeds_avoided_shortage_value,REDISTRIBUTE,True,12.5,0,30,0.0,466.0,466.0,0.63,LOW,NONE,True,REDISTRIBUTE (avoided_val=INR 60.0)
+COUNTERFACTUAL,CF04_cost_exceeds_avoided_shortage_value,PROCURE,True,12.5,0,30,60.0,450.0,510.0,96.0,LOW,NONE,False,REDISTRIBUTE (avoided_val=INR 60.0)
+COUNTERFACTUAL,CF04_cost_exceeds_avoided_shortage_value,HYBRID,True,12.5,0,30,0.0,466.0,466.0,0.63,LOW,NONE,False,REDISTRIBUTE (avoided_val=INR 60.0)
+COUNTERFACTUAL,CF05_short_dated_transfer_expiry_risk,DO_NOTHING,True,14.0,0,0,0.0,0.0,0.0,,LOW,NONE,False,HYBRID
+COUNTERFACTUAL,CF05_short_dated_transfer_expiry_risk,REDISTRIBUTE,True,0.5,0,81,0.0,452.86,452.86,0.6,REDUCED_VIA_FEFO,NONE,False,HYBRID
+COUNTERFACTUAL,CF05_short_dated_transfer_expiry_risk,PROCURE,True,4.0,0,95,6175.0,450.0,6625.0,96.0,LOW,NONE,False,HYBRID
+COUNTERFACTUAL,CF05_short_dated_transfer_expiry_risk,HYBRID,True,0.0,0,95,4615.0,902.86,5517.86,0.6,REDUCED_VIA_FEFO,NONE,True,HYBRID
+DIGITAL_TWIN,DT01_DEMAND_SPIKE,DEMAND_SPIKE,True,0,1145,0,0.0,0.0,1165,6,mitigated_pairs=6,affected_facs=3,True,"conserved=True, det=True, hub_excluded=True"
+DIGITAL_TWIN,DT02_SUPPLIER_DELAY,SUPPLIER_DELAY,True,0,1145,0,0.0,0.0,1165,6,mitigated_pairs=6,affected_facs=3,True,"conserved=True, det=True, hub_excluded=True"
+DIGITAL_TWIN,DT03_WAREHOUSE_DISRUPTION,WAREHOUSE_DISRUPTION,True,7,911,0,0.0,0.0,911,5,mitigated_pairs=5,affected_facs=4,True,"conserved=True, det=True, hub_excluded=True"
+DIGITAL_TWIN,DT04_MEDICINE_UNAVAILABLE,MEDICINE_UNAVAILABLE,True,0,1559,40,0.0,0.0,1539,7,mitigated_pairs=7,affected_facs=4,True,"conserved=True, det=True, hub_excluded=True"
+DIGITAL_TWIN,DT05_MULTI_FACILITY_SHORTAGE,MULTI_FACILITY_SHORTAGE,True,0,2269,80,0.0,0.0,2209,7,mitigated_pairs=7,affected_facs=3,True,"conserved=True, det=True, hub_excluded=True"

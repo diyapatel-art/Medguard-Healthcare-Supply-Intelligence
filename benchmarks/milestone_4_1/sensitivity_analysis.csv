@@ -1,0 +1,24 @@
+axis,case,param_value,recommended_strategy,redist_net_ref_inr,redist_total_cost_inr,procure_net_ref_inr
+1_transfer_cost_multiplier,PHC-EAST_Amoxicillin,0.25x,REDISTRIBUTE,5194.5,151.5,2544.5
+1_transfer_cost_multiplier,PHC-EAST_Amoxicillin,0.5x,REDISTRIBUTE,5078.0,268.0,2544.5
+1_transfer_cost_multiplier,PHC-EAST_Amoxicillin,1.0x,REDISTRIBUTE,4845.0,501.0,2544.5
+1_transfer_cost_multiplier,PHC-EAST_Amoxicillin,2.5x,REDISTRIBUTE,4146.0,1200.0,2544.5
+1_transfer_cost_multiplier,PHC-EAST_Amoxicillin,5.0x,REDISTRIBUTE,2981.0,2365.0,2544.5
+2_supplier_lead_time_days,PHC-EAST_Amoxicillin,2d,REDISTRIBUTE,4845.0,501.0,2918.0
+2_supplier_lead_time_days,PHC-EAST_Amoxicillin,4d,REDISTRIBUTE,4845.0,501.0,2544.5
+2_supplier_lead_time_days,PHC-EAST_Amoxicillin,8d,REDISTRIBUTE,4845.0,501.0,294.5
+2_supplier_lead_time_days,PHC-EAST_Amoxicillin,16d,REDISTRIBUTE,4845.0,501.0,-3314.5
+3_medicine_criticality,PHC-EAST_Paracetamol_30u,LOW_PRIORITY,DO_NOTHING,-369.0,501.0,-395.5
+3_medicine_criticality,PHC-EAST_Paracetamol_30u,STANDARD_ESSENTIAL,DO_NOTHING,-253.5,501.0,-280.0
+3_medicine_criticality,PHC-EAST_Paracetamol_30u,ESSENTIAL_ACUTE,DO_NOTHING,-6.0,501.0,-32.5
+3_medicine_criticality,PHC-EAST_Paracetamol_30u,CRITICAL_LIFE_SAVING,REDISTRIBUTE,489.0,501.0,462.5
+4_shortage_day_weight_inr,PHC-EAST_Paracetamol_30u,INR 50/d,DO_NOTHING,-399.75,501.0,-426.25
+4_shortage_day_weight_inr,PHC-EAST_Paracetamol_30u,INR 180/d,DO_NOTHING,-253.5,501.0,-280.0
+4_shortage_day_weight_inr,PHC-EAST_Paracetamol_30u,INR 400/d,DO_NOTHING,-6.0,501.0,-32.5
+4_shortage_day_weight_inr,PHC-EAST_Paracetamol_30u,INR 800/d,REDISTRIBUTE,444.0,501.0,417.5
+5_demand_multiplier,PHC-EAST_Amoxicillin,0.5x,REDISTRIBUTE,2979.0,501.0,2310.5
+5_demand_multiplier,PHC-EAST_Amoxicillin,1.0x,REDISTRIBUTE,4845.0,501.0,2544.5
+5_demand_multiplier,PHC-EAST_Amoxicillin,2.0x,HYBRID,3337.5,501.0,3012.5
+5_demand_multiplier,PHC-EAST_Amoxicillin,3.0x,HYBRID,2770.5,501.0,3480.5
+6_alternative_supply,PHC-EAST_Ceftriaxone_30u,donor_available,REDISTRIBUTE,8452.02,637.98,6672.5
+6_alternative_supply,PHC-EAST_Ceftriaxone_30u,no_donor_surplus,PROCURE,-1000000000.0,0.0,6672.5

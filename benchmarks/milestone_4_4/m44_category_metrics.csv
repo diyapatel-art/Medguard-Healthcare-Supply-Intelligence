@@ -1,0 +1,10 @@
+category,n,old_mae_proj,new_mae_proj,old_mae_conf,new_mae_conf,old_recall,new_recall,old_precision,new_precision,old_f1,new_f1,old_fn,new_fn,old_fp,new_fp
+1_high_rel_delayed_po,8,10.0,10.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,8,0,0,0
+2_low_rel_ontime_po,8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,5,2
+3_po_cancellation,8,6.0,6.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,4,0,0,0
+4_partial_and_conflict,8,7.5,0.0,0.0,0.0,0.5,1.0,1.0,1.0,0.667,1.0,4,0,0,0
+5_overdue_stale_po,8,10.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,8,0,0,0
+6_multiple_incoming,8,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,0,0,0,0
+7_reporting_outage,8,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,0,0,0,0
+8_demand_reduction_and_recovery,8,5.55,3.9,5.55,3.9,1.0,1.0,0.5,1.0,0.667,1.0,0,0,4,0
+9_combined_disruption,8,13.16,13.16,0.9,0.9,0.0,1.0,0.0,1.0,0.0,1.0,8,0,0,0

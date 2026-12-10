@@ -1,0 +1,68 @@
+:root {
+  /* Warm Editorial Healthcare Palette */
+  --bg-canvas: #f3ebdd;
+  --bg-surface: #fbf9f4;
+  --bg-card: #ffffff;
+  --bg-muted: #ebe2d2;
+  --bg-hover: #f6f1e7;
+
+  /* Hairline Borders */
+  --border-subtle: rgba(52, 59, 53, 0.11);
+  --border-strong: rgba(118, 166, 160, 0.55);
+
+  /* Earthy Charcoal & Grey-Green Text (WCAG AA+ >= 4.5:1 on #EBE2D2, #F3EBDD, #FBF9F4 & #FFFFFF) */
+  --text-primary: #343b35;
+  --text-secondary: #4e5850;
+  --text-muted: #566058;
+
+  /* Sage Green & Soft Teal Accents */
+  --accent-sage: #829c83;
+  --accent-sage-deep: #4c6b4e;
+  --accent-sage-soft: rgba(130, 156, 131, 0.16);
+  --accent-teal: #76a6a0;
+  --accent-teal-deep: #3d6d67;
+  --accent-teal-soft: rgba(118, 166, 160, 0.17);
+
+  /* Semantic Status Tokens (Warm, Muted, High-Contrast) */
+  --status-healthy-bg: #e7f2ea;
+  --status-healthy-fg: #265436;
+  --status-healthy-border: #b3d4bd;
+
+  --status-warning-bg: #fcf2dc;
+  --status-warning-fg: #784b0d;
+  --status-warning-border: #e6c687;
+
+  --status-high-bg: #fbece2;
+  --status-high-fg: #873a17;
+  --status-high-border: #e5ad8d;
+
+  --status-critical-bg: #fae6e4;
+  --status-critical-fg: #8e2c26;
+  --status-critical-border: #df9e99;
+
+  --status-info-bg: #e5f2f0;
+  --status-info-fg: #2b5a55;
+  --status-info-border: #a7d0cb;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', 'Plus Jakarta Sans', Georgia, serif;
+  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Radii */
+  --space-section: 2rem;
+  --space-card: 1.5rem;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+
+  --shadow-soft: 0 6px 20px -8px rgba(52, 59, 53, 0.08), 0 2px 6px -2px rgba(52, 59, 53, 0.04);
+  --shadow-lift: 0 14px 32px -12px rgba(52, 59, 53, 0.14), 0 4px 12px -4px rgba(52, 59, 53, 0.06);
+  --focus-ring: 3px solid #3d6d67;
+
+  /* Skeleton Tokens */
+  --skeleton-tone: color-mix(in oklab, var(--bg-surface) 88%, var(--text-primary));
+  --skeleton-highlight: color-mix(in oklab, var(--bg-card) 94%, var(--accent-teal));
+}
