@@ -29,6 +29,10 @@ def create_app() -> FastAPI:
         raise RuntimeError(
             "MEDGUARD_SECRET_KEY must be configured with a strong >= 32 character secret in production."
         )
+    if settings.env.lower() == "production" and settings.is_sqlite:
+        raise RuntimeError(
+            "SQLite cannot be used when MEDGUARD_ENV=production. Configure a PostgreSQL MEDGUARD_DATABASE_URL."
+        )
 
     app = FastAPI(
         title="MEDGUARD — Healthcare Supply Resilience Intelligence Platform",
@@ -44,6 +48,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
+        allow_origin_regex=settings.cors_origin_regex or None,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],

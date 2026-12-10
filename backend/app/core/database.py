@@ -4,16 +4,26 @@ from collections.abc import Generator
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.config import get_settings
+from app.core.config import get_settings, normalize_database_url
 
 
 def build_engine(database_url: str):
     """Create a SQLAlchemy engine configured for PostgreSQL or SQLite."""
-    is_sqlite = database_url.startswith("sqlite")
+    normalized_url = normalize_database_url(database_url)
+    is_sqlite = normalized_url.startswith("sqlite")
     connect_args = {"check_same_thread": False} if is_sqlite else {}
-    engine_kwargs = {"pool_pre_ping": True} if not is_sqlite else {}
+    engine_kwargs = (
+        {}
+        if is_sqlite
+        else {
+            "pool_pre_ping": True,
+            "pool_size": 5,
+            "max_overflow": 10,
+            "pool_recycle": 300,
+        }
+    )
 
-    eng = create_engine(database_url, connect_args=connect_args, **engine_kwargs)
+    eng = create_engine(normalized_url, connect_args=connect_args, **engine_kwargs)
 
     if is_sqlite:
         @event.listens_for(eng, "connect")

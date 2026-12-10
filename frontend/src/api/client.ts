@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 const TOKEN_KEY = 'medguard_access_token';
 const USER_KEY = 'medguard_user_profile';
 
