@@ -49,7 +49,6 @@ services:
   - type: web
     name: medguard-web
     runtime: static
-    plan: free
     rootDir: frontend
     branch: main
     buildCommand: npm ci && npm run build
