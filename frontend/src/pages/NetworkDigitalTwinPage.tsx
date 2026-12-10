@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Play, RefreshCw } from 'lucide-react';
@@ -25,6 +26,14 @@ type ScenarioKind =
   | 'MEDICINE_UNAVAILABLE'
   | 'MULTI_FACILITY_SHORTAGE';
 
+const SCENARIO_DEFAULT_NAMES: Record<ScenarioKind, string> = {
+  DEMAND_SPIKE: 'Demand Spike Stress Test',
+  SUPPLIER_DELAY: 'Supplier Delivery Delay Stress Test',
+  WAREHOUSE_DISRUPTION: 'Regional Hub Disruption Test',
+  MEDICINE_UNAVAILABLE: 'Medicine Supply Cutoff Test',
+  MULTI_FACILITY_SHORTAGE: 'Multi-Facility Simultaneous Shortage Test',
+};
+
 export function NetworkDigitalTwinPage() {
   const prefersReducedMotion = Boolean(useReducedMotion());
 
@@ -43,7 +52,8 @@ export function NetworkDigitalTwinPage() {
   const [selectedFacilityId, setSelectedFacilityId] = useState<number | null>(null);
 
   // Digital Twin Simulation controls
-  const [simName, setSimName] = useState('Monsoon Demand Surge + Warehouse Stress');
+  const [simName, setSimName] = useState(SCENARIO_DEFAULT_NAMES.DEMAND_SPIKE);
+  const [isCustomSimName, setIsCustomSimName] = useState(false);
   const [scenarioType, setScenarioType] = useState<ScenarioKind>('DEMAND_SPIKE');
   const [demandMultiplier, setDemandMultiplier] = useState('2.5');
   const [delayDays, setDelayDays] = useState('5');
@@ -90,22 +100,29 @@ export function NetworkDigitalTwinPage() {
   }, [predictions, filterMedId, filterRisk]);
 
   const riskByFacilityId = useMemo(() => {
-    const rank: Record<string, number> = { DISRUPTED: 5, CRITICAL: 4, HIGH: 3, MODERATE: 2, LOW: 1 };
+    const rank: Record<string, number> = {
+      DISRUPTED: 5,
+      CRITICAL: 4,
+      HIGH: 3,
+      MODERATE: 2,
+      LOW: 1,
+      INSUFFICIENT_DATA: 0,
+    };
     const map: Record<number, string> = {};
+
+    filteredPredictions.forEach((p) => {
+      const curr = map[p.facility_id];
+      if (!curr || (rank[p.risk_category] ?? 0) > (rank[curr] ?? 0)) {
+        map[p.facility_id] = p.risk_category;
+      }
+    });
 
     if (simResult) {
       simResult.affected_pairs.forEach((ap) => {
         if (filterMedId !== 'ALL' && String(ap.medicine_id) !== filterMedId) return;
         const curr = map[ap.facility_id];
-        if (!curr || (rank[ap.simulated_risk] || 0) > (rank[curr] || 0)) {
+        if (!curr || (rank[ap.simulated_risk] ?? 0) > (rank[curr] ?? 0)) {
           map[ap.facility_id] = ap.simulated_risk;
-        }
-      });
-    } else {
-      filteredPredictions.forEach((p) => {
-        const curr = map[p.facility_id];
-        if (!curr || (rank[p.risk_category] || 0) > (rank[curr] || 0)) {
-          map[p.facility_id] = p.risk_category;
         }
       });
     }
@@ -257,6 +274,15 @@ export function NetworkDigitalTwinPage() {
       ]
     : [];
 
+  const baselineUnits = simResult?.baseline_summary.total_projected_shortage_units ?? 0;
+  const shockUnits = simResult?.simulated_no_intervention_summary.total_projected_shortage_units ?? 0;
+  const shockDeltaUnits = shockUnits - baselineUnits;
+  const postUnits = simResult?.simulated_with_intervention_summary.total_projected_shortage_units ?? 0;
+  const shockRisks = simResult?.simulated_no_intervention_summary.risk_counts || {};
+  const totalProposedUnits = simResult
+    ? simResult.proposed_interventions.reduce((sum, iv) => sum + iv.quantity, 0)
+    : 0;
+
   return (
     <AppShell title="3D Supply Network & Digital Twin">
       {loading && <LoadingPanel label="Synchronizing 3D supply network and live node statuses..." />}
@@ -269,12 +295,12 @@ export function NetworkDigitalTwinPage() {
             eyebrow="PIP · Digital Twin Guide"
             title={
               simResult
-                ? `Simulation "${simResult.name}" impacted ${simResult.affected_facilities_count} facilities.`
+                ? `${simResult.scenario_type.replace(/_/g, ' ')} ("${simResult.name}"): ${shockUnits.toLocaleString()} projected shortage units across ${simResult.affected_facilities_count} facilities.`
                 : 'Explore the live supply network or run a disruption scenario below.'
             }
             message={
               simResult
-                ? `Without action, ${simResult.simulated_no_intervention_summary.critical_or_high_count} facility-medicine pairs reach Critical/High risk. Automated redistribution mitigates ${simResult.shortages_mitigated_count} shortage pair(s).`
+                ? `Shortage volume shifts from ${baselineUnits.toLocaleString()} baseline to ${shockUnits.toLocaleString()} units (${shockRisks.CRITICAL ?? 0} Critical, ${shockRisks.HIGH ?? 0} High, ${shockRisks.MODERATE ?? 0} Moderate) without action; automated transfers stage ${totalProposedUnits.toLocaleString()} units to mitigate ${simResult.shortages_mitigated_count} pair(s).`
                 : 'Click any facility node in the 3D topology to inspect its confirmed stocks, or run a stress test to visualize ripple effects.'
             }
             size="sm"
@@ -410,7 +436,9 @@ export function NetworkDigitalTwinPage() {
                   aria-describedby={simError ? 'sim-form-error' : undefined}
                   value={simName}
                   onChange={(e) => {
-                    setSimName(e.target.value);
+                    const val = e.target.value;
+                    setSimName(val);
+                    setIsCustomSimName(Boolean(val.trim()) && val !== SCENARIO_DEFAULT_NAMES[scenarioType]);
                     if (simError) setSimError(null);
                   }}
                 />
@@ -418,7 +446,18 @@ export function NetworkDigitalTwinPage() {
 
               <div className="form-field">
                 <label htmlFor="sim-type">Disruption Scenario</label>
-                <select id="sim-type" className="select" value={scenarioType} onChange={(e) => setScenarioType(e.target.value as ScenarioKind)}>
+                <select
+                  id="sim-type"
+                  className="select"
+                  value={scenarioType}
+                  onChange={(e) => {
+                    const nextType = e.target.value as ScenarioKind;
+                    setScenarioType(nextType);
+                    if (!isCustomSimName) {
+                      setSimName(SCENARIO_DEFAULT_NAMES[nextType]);
+                    }
+                  }}
+                >
                   <option value="DEMAND_SPIKE">Demand Spike</option>
                   <option value="SUPPLIER_DELAY">Supplier Delivery Delay</option>
                   <option value="WAREHOUSE_DISRUPTION">Warehouse Disruption</option>
@@ -500,45 +539,61 @@ export function NetworkDigitalTwinPage() {
             {simResult && (
               <div style={{ marginTop: '1.75rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {/* 5-Stage Summary Strip */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '1rem' }}>
                   <div className="card-ivory" style={{ padding: '1rem' }}>
-                    <div className="kpi-label">1. Baseline At-Risk</div>
-                    <div className="kpi-value">{simResult.baseline_summary.critical_or_high_count}</div>
+                    <div className="kpi-label">1. Baseline Shortage</div>
+                    <div className="kpi-value">{baselineUnits.toLocaleString()}</div>
+                    <div className="field-hint">
+                      {simResult.baseline_summary.critical_or_high_count} Crit/High ·{' '}
+                      {simResult.baseline_summary.risk_counts.CRITICAL ?? 0} Crit /{' '}
+                      {simResult.baseline_summary.risk_counts.HIGH ?? 0} High
+                    </div>
                   </div>
                   <div className="card-ivory" style={{ padding: '1rem' }}>
-                    <div className="kpi-label">2. Shock Impact</div>
+                    <div className="kpi-label">2. Shock Impact (Units)</div>
                     <div className="kpi-value" style={{ color: 'var(--status-critical-fg)' }}>
-                      {simResult.simulated_no_intervention_summary.critical_or_high_count}
+                      {shockUnits.toLocaleString()}
+                    </div>
+                    <div className="field-hint">
+                      {shockDeltaUnits >= 0 ? `+${shockDeltaUnits.toLocaleString()}` : shockDeltaUnits.toLocaleString()} vs baseline ·{' '}
+                      {shockRisks.CRITICAL ?? 0} Crit / {shockRisks.HIGH ?? 0} High / {shockRisks.MODERATE ?? 0} Mod
                     </div>
                   </div>
                   <div className="card-ivory" style={{ padding: '1rem' }}>
                     <div className="kpi-label">3. Affected Facilities</div>
                     <div className="kpi-value">{simResult.affected_facilities_count}</div>
+                    <div className="field-hint">{simResult.affected_pairs.length} impacted facility-medicine pairs</div>
                   </div>
                   <div className="card-ivory" style={{ padding: '1rem' }}>
-                    <div className="kpi-label">4. Interventions</div>
+                    <div className="kpi-label">4. Proposed Transfers</div>
                     <div className="kpi-value" style={{ color: 'var(--accent-teal-deep)' }}>
                       {simResult.proposed_interventions.length}
                     </div>
+                    <div className="field-hint">{totalProposedUnits.toLocaleString()} total units staged</div>
                   </div>
                   <div className="card-ivory" style={{ padding: '1rem' }}>
-                    <div className="kpi-label">5. Post-Intervention</div>
+                    <div className="kpi-label">5. Post-Intervention Units</div>
                     <div className="kpi-value" style={{ color: 'var(--accent-sage-deep)' }}>
-                      {simResult.simulated_with_intervention_summary.critical_or_high_count}
+                      {postUnits.toLocaleString()}
+                    </div>
+                    <div className="field-hint">
+                      {simResult.simulated_with_intervention_summary.critical_or_high_count} remaining Crit/High pairs
                     </div>
                   </div>
                 </div>
 
                 <div className="grid-2">
-                  <div style={{ height: 250 }}>
+                  <div style={{ height: 260 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={simComparisonData}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(52,59,53,0.1)" />
                         <XAxis dataKey="stage" stroke="#545e56" />
-                        <YAxis allowDecimals={false} stroke="#545e56" />
+                        <YAxis yAxisId="units" stroke="#3d6d67" allowDecimals={false} />
+                        <YAxis yAxisId="pairs" orientation="right" stroke="#b83c34" allowDecimals={false} />
                         <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid rgba(52,59,53,0.18)', borderRadius: 10 }} />
                         <Legend />
-                        <Bar dataKey="criticalOrHigh" name="Critical / High Risk Pairs" fill="#b83c34" radius={[6, 6, 0, 0]} />
+                        <Bar yAxisId="units" dataKey="shortageUnits" name="Projected Shortage Units" fill="#76a6a0" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                        <Bar yAxisId="pairs" dataKey="criticalOrHigh" name="Critical / High Risk Pairs" fill="#b83c34" radius={[6, 6, 0, 0]} isAnimationActive={false} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -557,6 +612,7 @@ export function NetworkDigitalTwinPage() {
                               <th scope="col">Route</th>
                               <th scope="col">Medicine</th>
                               <th scope="col">Qty</th>
+                              <th scope="col">Action</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -565,6 +621,14 @@ export function NetworkDigitalTwinPage() {
                                 <td>{iv.source_facility_code} → {iv.destination_facility_code}</td>
                                 <td>{iv.medicine_name}</td>
                                 <td className="mono">{iv.quantity}</td>
+                                <td>
+                                  <Link
+                                    to={`/redistribution?facility_id=${iv.destination_facility_id}&medicine_id=${iv.medicine_id}&qty=${iv.quantity}`}
+                                    className="btn btn-secondary btn-sm"
+                                  >
+                                    Plan
+                                  </Link>
+                                </td>
                               </tr>
                             ))}
                           </tbody>

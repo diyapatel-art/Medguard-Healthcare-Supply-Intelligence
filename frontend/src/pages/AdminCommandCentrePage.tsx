@@ -65,17 +65,33 @@ export function AdminCommandCentrePage() {
     () => predictions.filter((p) => p.risk_category === 'CRITICAL' || p.risk_category === 'HIGH'),
     [predictions],
   );
+  const criticalOnlyCount = useMemo(
+    () => predictions.filter((p) => p.risk_category === 'CRITICAL').length,
+    [predictions],
+  );
+  const highOnlyCount = useMemo(
+    () => predictions.filter((p) => p.risk_category === 'HIGH').length,
+    [predictions],
+  );
+  const insufficientDataCount = useMemo(
+    () => predictions.filter((p) => p.risk_category === 'INSUFFICIENT_DATA').length,
+    [predictions],
+  );
   const affectedFacilityCount = useMemo(
     () => new Set(criticalAlerts.map((a) => a.facility_id)).size,
     [criticalAlerts],
   );
   const pendingTransfers = transfers.filter((t) => t.status === 'PENDING_APPROVAL');
+  const topActionableAlert = criticalAlerts.find((a) => a.avg_daily_consumption > 0) || criticalAlerts[0] || null;
+  const redistributionHref = topActionableAlert
+    ? `/redistribution?facility_id=${topActionableAlert.facility_id}&medicine_id=${topActionableAlert.medicine_id}`
+    : '/redistribution';
   const expiryAtRisk = expiryRisks.filter(
     (e) => e.expiry_risk_level === 'CRITICAL' || e.expiry_risk_level === 'HIGH' || e.expiry_risk_level === 'EXPIRED',
   );
 
   const riskChartData = useMemo(() => {
-    const counts: Record<string, number> = { CRITICAL: 0, HIGH: 0, MODERATE: 0, INSUFFICIENT_DATA: 0, LOW: 0 };
+    const counts: Record<string, number> = { CRITICAL: 0, HIGH: 0, MODERATE: 0, LOW: 0, INSUFFICIENT_DATA: 0 };
     predictions.forEach((p) => {
       counts[p.risk_category] = (counts[p.risk_category] || 0) + 1;
     });
@@ -83,7 +99,8 @@ export function AdminCommandCentrePage() {
       { category: 'Critical', count: counts.CRITICAL, color: '#b83c34' },
       { category: 'High', count: counts.HIGH, color: '#c86d51' },
       { category: 'Moderate', count: counts.MODERATE, color: '#c48a28' },
-      { category: 'Low', count: counts.LOW, color: '#4c6b4e' },
+      { category: 'Low Risk', count: counts.LOW, color: '#4c6b4e' },
+      { category: 'No Data', count: counts.INSUFFICIENT_DATA, color: '#8b8677' },
     ];
   }, [predictions]);
 
@@ -104,7 +121,7 @@ export function AdminCommandCentrePage() {
       ? `${affectedFacilityCount} ${affectedFacilityCount === 1 ? 'facility needs' : 'facilities need'} attention today.`
       : 'All monitored facilities are within healthy supply margins.';
 
-  const pipMessage = `${criticalAlerts.length} urgent stockout alerts, ${issues.length} open inventory truth flags, ${expiryAtRisk.length} expiry-risk batches, and ${pendingTransfers.length} transfers awaiting approval.`;
+  const pipMessage = `${criticalAlerts.length} urgent stockout alerts (${criticalOnlyCount} Critical, ${highOnlyCount} High), ${issues.length} open inventory truth flags, ${expiryAtRisk.length} expiry-risk batches, and ${pendingTransfers.length} transfers awaiting approval.`;
 
   return (
     <AppShell title="Admin Command Centre">
@@ -146,21 +163,21 @@ export function AdminCommandCentrePage() {
                   </h2>
                   <p className="field-hint">Facilities with lowest verified runway requiring redistribution or procurement</p>
                 </div>
-                <Link to="/redistribution" className="btn btn-primary btn-sm">
+                <Link to={redistributionHref} className="btn btn-primary btn-sm">
                   <span>Open Redistribution Engine</span>
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
 
-              <div className="table-wrap">
+              <div className="table-wrap table-compact">
                 <table className="data-table">
                   <caption>Critical and high urgency medicine shortages</caption>
                   <thead>
                     <tr>
                       <th scope="col">Facility &amp; Medicine</th>
                       <th scope="col">Confirmed / Excluded</th>
-                      <th scope="col">Est. Runway</th>
-                      <th scope="col">Risk</th>
+                      <th scope="col">Runway</th>
+                      <th scope="col">Risk &amp; Plan</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -184,9 +201,20 @@ export function AdminCommandCentrePage() {
                             )}
                           </td>
                           <td className="mono">
-                            {item.estimated_days_until_stockout !== null ? `${item.estimated_days_until_stockout} days` : 'N/A'}
+                            {item.estimated_days_until_stockout !== null ? `${item.estimated_days_until_stockout}d` : 'N/A'}
                           </td>
-                          <td><StatusBadge status={item.risk_category} /></td>
+                          <td>
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.35rem' }}>
+                              <StatusBadge status={item.risk_category} />
+                              <Link
+                                to={`/redistribution?facility_id=${item.facility_id}&medicine_id=${item.medicine_id}`}
+                                className="field-hint"
+                                style={{ fontWeight: 600, color: 'var(--accent-teal-deep)', textDecoration: 'underline' }}
+                              >
+                                Evaluate →
+                              </Link>
+                            </div>
+                          </td>
                         </tr>
                       ))
                     )}
@@ -195,28 +223,32 @@ export function AdminCommandCentrePage() {
               </div>
             </section>
 
-            <section className="card-ivory" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1.25rem' }}>
+            <section className="card-ivory" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignSelf: 'start', gap: '1.15rem' }}>
               <div>
                 <h2 style={{ fontSize: '1.15rem', marginBottom: '0.35rem' }}>Network Health &amp; Governance</h2>
-                <p className="field-hint">Operational summary across {facilities.length} synthetic facilities</p>
+                <p className="field-hint">Operational summary across {facilities.length} synthetic facilities · {predictions.length} monitored pairs</p>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.9rem' }}>
                 <div className="card" style={{ padding: '1rem' }}>
-                  <div className="kpi-label">Critical Alerts</div>
+                  <div className="kpi-label">Urgent Alerts</div>
                   <div className="kpi-value" style={{ color: 'var(--status-critical-fg)' }}>{criticalAlerts.length}</div>
+                  <div className="field-hint">{criticalOnlyCount} Critical · {highOnlyCount} High</div>
                 </div>
                 <div className="card" style={{ padding: '1rem' }}>
                   <div className="kpi-label">Truth Flags</div>
                   <div className="kpi-value" style={{ color: 'var(--status-high-fg)' }}>{issues.length}</div>
+                  <div className="field-hint">Open verification items</div>
                 </div>
                 <div className="card" style={{ padding: '1rem' }}>
                   <div className="kpi-label">Expiry At-Risk</div>
                   <div className="kpi-value" style={{ color: 'var(--status-warning-fg)' }}>{expiryAtRisk.length}</div>
+                  <div className="field-hint">{insufficientDataCount} pairs lack history</div>
                 </div>
                 <div className="card" style={{ padding: '1rem' }}>
                   <div className="kpi-label">Pending Transfers</div>
                   <div className="kpi-value" style={{ color: 'var(--accent-teal-deep)' }}>{pendingTransfers.length}</div>
+                  <div className="field-hint">{transfers.length} total logged</div>
                 </div>
               </div>
 
@@ -252,7 +284,9 @@ export function AdminCommandCentrePage() {
               <div className="card-header">
                 <div>
                   <h2 style={{ fontSize: '1.12rem' }}>Network Stockout Risk Breakdown</h2>
-                  <p className="field-hint">Distribution of verified facility-medicine pairs by urgency</p>
+                  <p className="field-hint">
+                    All {predictions.length} facility-medicine pairs (distinguishes Insufficient Data from Low Risk)
+                  </p>
                 </div>
                 <Link to="/intelligence" className="btn btn-secondary btn-sm">Detailed Forecasts</Link>
               </div>
@@ -270,7 +304,7 @@ export function AdminCommandCentrePage() {
                         color: '#343b35',
                       }}
                     />
-                    <Bar dataKey="count" radius={[8, 8, 0, 0]}>
+                    <Bar dataKey="count" radius={[8, 8, 0, 0]} isAnimationActive={false}>
                       {riskChartData.map((entry) => (
                         <Cell key={entry.category} fill={entry.color} />
                       ))}
@@ -318,7 +352,9 @@ export function AdminCommandCentrePage() {
               <div className="card-header">
                 <div>
                   <h2 style={{ fontSize: '1.1rem' }}>Active Transfers &amp; Courier Fleet</h2>
-                  <p className="field-hint">{dispatchData?.couriers.length ?? 0} simulated couriers · {transfers.length} transfer requests</p>
+                  <p className="field-hint">
+                    {dispatchData?.couriers.length ?? 0} simulated couriers · {pendingTransfers.length} pending / {transfers.length} total requests
+                  </p>
                 </div>
                 <Link to="/transfers" className="btn btn-secondary btn-sm">
                   <Truck size={14} aria-hidden="true" />

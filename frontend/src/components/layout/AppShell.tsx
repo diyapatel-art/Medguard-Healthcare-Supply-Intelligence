@@ -32,7 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/admin', label: 'Command Centre', icon: Activity, roles: ['ADMIN'] },
   { to: '/network-3d', label: '3D Network & Twin', icon: Network, roles: ['ADMIN'] },
   { to: '/truth-engine', label: 'Inventory Truth Engine', icon: ShieldCheck, roles: ['ADMIN', 'FACILITY_STAFF'] },
-  { to: '/intelligence', label: 'Stockout & Expiry AI', icon: AlertTriangle, roles: ['ADMIN', 'FACILITY_STAFF'] },
+  { to: '/intelligence', label: 'Stockout & Expiry Intelligence', icon: AlertTriangle, roles: ['ADMIN', 'FACILITY_STAFF'] },
   { to: '/redistribution', label: 'Redistribution & Compare', icon: GitBranch, roles: ['ADMIN', 'FACILITY_STAFF'] },
   { to: '/transfers', label: 'Transfers & Dispatch', icon: Truck, roles: ['ADMIN', 'FACILITY_STAFF'] },
   { to: '/audit-logs', label: 'Security Audit Logs', icon: History, roles: ['ADMIN'] },

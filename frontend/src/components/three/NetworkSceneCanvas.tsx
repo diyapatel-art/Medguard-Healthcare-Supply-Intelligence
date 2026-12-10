@@ -122,7 +122,13 @@ function FacilityNode({
         </mesh>
       )}
 
-      <Html position={[0, scale + 0.48, 0]} center distanceFactor={14} style={{ pointerEvents: 'none' }}>
+      <Html
+        position={[0, scale + 0.48, 0]}
+        center
+        distanceFactor={14}
+        zIndexRange={[10, 1]}
+        style={{ pointerEvents: 'none' }}
+      >
         <div
           style={{
             background: selected ? '#4c6b4e' : '#fbf9f4',
@@ -235,7 +241,17 @@ export default function NetworkSceneCanvas({
   const hasLiveAnimation = !reducedMotion && isInView && isTabVisible && routes.some((r) => r.kind !== 'DISRUPTED');
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%' }}>
+    <div
+      ref={containerRef}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        zIndex: 1,
+        isolation: 'isolate',
+      }}
+    >
       <Canvas
         camera={{ position: [0, 9.5, 13.5], fov: 45 }}
         dpr={[1, 1.75]}

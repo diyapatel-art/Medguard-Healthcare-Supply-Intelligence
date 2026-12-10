@@ -3,6 +3,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 from app.api.routes import (
     audit,
@@ -48,6 +49,15 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     app.add_middleware(RateLimitMiddleware)
+
+    @app.exception_handler(OperationalError)
+    async def safe_db_unavailable_handler(_request: Request, _exc: OperationalError):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": "Database service is currently unavailable. Start PostgreSQL or verify MEDGUARD_DATABASE_URL."
+            },
+        )
 
     @app.exception_handler(Exception)
     async def safe_unhandled_exception_handler(_request: Request, _exc: Exception):

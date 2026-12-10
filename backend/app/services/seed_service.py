@@ -5,20 +5,30 @@ profiles seeded here are 100% synthetic demonstration data.
 """
 
 from datetime import date, datetime, timedelta, timezone
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.rbac import RoleName
 from app.core.security import hash_password
-from app.models.auth import Role, User
+from app.models.auth import AuditLog, Role, User
 from app.models.facility import HealthcareFacility, Supplier
 from app.models.inventory import (
     ConsumptionHistory,
     InventoryRecord,
     InventoryTransaction,
+    InventoryValidationIssue,
 )
 from app.models.medicine import Medicine, MedicineBatch
-from app.models.operations import CourierProfile
+from app.models.operations import (
+    CourierProfile,
+    DeliveryJob,
+    DeliveryStatusEvent,
+    ProcurementOrder,
+    SimulationScenario,
+    TransferApproval,
+    TransferRequest,
+)
 from app.services.inventory_service import record_inventory_transaction
 from app.services.truth_engine import run_truth_engine_scan
 
@@ -380,3 +390,33 @@ def seed_synthetic_network(db: Session, *, demo_password: str = DEFAULT_DEMO_PAS
         "inventory_records": len(records_by_key),
         "open_truth_issues": scan_summary["total_open_issues"],
     }
+
+
+def reset_synthetic_network(db: Session, *, demo_password: str = DEFAULT_DEMO_PASSWORD) -> dict[str, int]:
+    """Safely clear contaminated demo/QA rows in non-production DBs and re-seed cleanly."""
+    if get_settings().env.lower() == "production":
+        raise RuntimeError("Refusing to reset demo data when MEDGUARD_ENV=production.")
+
+    for model in (
+        DeliveryStatusEvent,
+        DeliveryJob,
+        TransferApproval,
+        TransferRequest,
+        ProcurementOrder,
+        SimulationScenario,
+        InventoryValidationIssue,
+        InventoryTransaction,
+        ConsumptionHistory,
+        InventoryRecord,
+        MedicineBatch,
+        Medicine,
+        Supplier,
+        CourierProfile,
+        AuditLog,
+        User,
+        Role,
+        HealthcareFacility,
+    ):
+        db.execute(delete(model))
+    db.flush()
+    return seed_synthetic_network(db, demo_password=demo_password)

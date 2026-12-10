@@ -40,13 +40,19 @@ export function IntelligencePage() {
   }, [loadData]);
 
   const runwayChartData = predictions
-    .filter((p) => p.estimated_days_until_stockout !== null)
-    .slice(0, 10)
-    .map((p) => ({
-      label: `${p.facility_code} · ${p.medicine_code}`,
-      days: p.estimated_days_until_stockout ?? 0,
-      risk: p.risk_category,
-    }));
+    .filter((p) => (p.confirmed_stock_runway_days ?? p.days_until_stockout_without_incoming ?? p.estimated_days_until_stockout) !== null)
+    .slice(0, 8)
+    .map((p) => {
+      const confirmed = p.confirmed_stock_runway_days ?? p.days_until_stockout_without_incoming ?? 0;
+      const projected = p.projected_runway_days ?? p.estimated_days_until_stockout ?? confirmed;
+      return {
+        label: `${p.facility_code} · ${p.medicine_code}`,
+        confirmedDays: confirmed,
+        projectedDays: projected,
+        risk: p.risk_category,
+      };
+    });
+  const chartHeight = Math.max(290, runwayChartData.length * 38);
 
   const riskColor = (r: string) =>
     r === 'CRITICAL' ? '#b83c34' : r === 'HIGH' ? '#c86d51' : r === 'MODERATE' ? '#c48a28' : '#4c6b4e';
@@ -126,18 +132,26 @@ export function IntelligencePage() {
                     <StatusBadge status="AT_RISK" />
                     <span className="field-hint">Uncertain or disrupted PO</span>
                   </div>
-                  <div style={{ height: 270 }}>
+                  <div style={{ height: chartHeight }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={runwayChartData} layout="vertical" margin={{ left: 20 }}>
+                      <BarChart data={runwayChartData} layout="vertical" margin={{ left: 6, right: 16, top: 8, bottom: 8 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(52,59,53,0.1)" />
-                        <XAxis type="number" stroke="#545e56" />
-                        <YAxis type="category" dataKey="label" width={145} stroke="#545e56" tick={{ fontSize: 11 }} />
+                        <XAxis type="number" stroke="#545e56" unit="d" tick={{ fontSize: 11 }} />
+                        <YAxis
+                          type="category"
+                          dataKey="label"
+                          width={165}
+                          interval={0}
+                          stroke="#545e56"
+                          tick={{ fontSize: 11 }}
+                        />
                         <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid rgba(52,59,53,0.18)', borderRadius: 10 }} />
-                        <Bar dataKey="days" radius={[0, 8, 8, 0]}>
+                        <Bar dataKey="confirmedDays" name="Confirmed Runway (Days)" radius={[0, 6, 6, 0]} isAnimationActive={false}>
                           {runwayChartData.map((entry) => (
-                            <Cell key={entry.label} fill={riskColor(entry.risk)} />
+                            <Cell key={`c-${entry.label}`} fill={riskColor(entry.risk)} />
                           ))}
                         </Bar>
+                        <Bar dataKey="projectedDays" name="Projected Runway (Days)" fill="#76a6a0" radius={[0, 6, 6, 0]} isAnimationActive={false} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -263,7 +277,7 @@ export function IntelligencePage() {
               </div>
 
               <section className="card">
-                <div className="table-wrap">
+                <div className="table-wrap table-compact">
                   <table className="data-table">
                     <caption>Stockout predictions ordered by risk urgency</caption>
                     <thead>
@@ -324,7 +338,7 @@ export function IntelligencePage() {
 
       {!loading && !error && tab === 'expiry' && (
         <section className="card">
-          <div className="table-wrap">
+          <div className="table-wrap table-compact">
             <table className="data-table">
               <caption>Batch-level expiry risk, FEFO priority rank, and safe transfer feasibility</caption>
               <thead>

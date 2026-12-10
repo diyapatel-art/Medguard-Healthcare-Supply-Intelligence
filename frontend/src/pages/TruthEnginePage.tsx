@@ -186,15 +186,14 @@ export function TruthEnginePage() {
 
       {!loading && !error && issues.length > 0 && (
         <section className="card">
-          <div className="table-wrap">
+          <div className="table-wrap table-compact">
             <table className="data-table">
               <caption>Detected inventory reliability issues</caption>
               <thead>
                 <tr>
                   <th scope="col">Facility &amp; Medicine</th>
                   <th scope="col">Batch / Ref</th>
-                  <th scope="col">Problem</th>
-                  <th scope="col">Severity</th>
+                  <th scope="col">Problem &amp; Severity</th>
                   <th scope="col">Explanation &amp; Recommended Action</th>
                   <th scope="col">Status</th>
                   <th scope="col">Action</th>
@@ -203,14 +202,18 @@ export function TruthEnginePage() {
               <tbody>
                 {issues.map((iss) => (
                   <tr key={iss.id}>
-                    <td>
+                    <td style={{ minWidth: '150px' }}>
                       <div style={{ fontWeight: 600 }}>{iss.facility_name}</div>
                       <div className="field-hint">{iss.medicine_name}</div>
                     </td>
-                    <td className="mono">{iss.batch_number || iss.transaction_ref || `Rec #${iss.inventory_record_id}`}</td>
-                    <td><StatusBadge status={iss.issue_type} /></td>
-                    <td><StatusBadge status={iss.severity} /></td>
-                    <td style={{ maxWidth: '380px' }}>
+                    <td className="mono" style={{ whiteSpace: 'nowrap' }}>{iss.batch_number || iss.transaction_ref || `Rec #${iss.inventory_record_id}`}</td>
+                    <td>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.35rem' }}>
+                        <StatusBadge status={iss.issue_type} />
+                        <StatusBadge status={iss.severity} />
+                      </div>
+                    </td>
+                    <td style={{ minWidth: '210px', maxWidth: '300px' }}>
                       <div>{iss.explanation}</div>
                       <div className="field-hint" style={{ marginTop: '0.35rem' }}>
                         <strong>Recommended:</strong> {iss.recommended_action}

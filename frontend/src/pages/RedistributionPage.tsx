@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ArrowRightLeft, Sparkles } from 'lucide-react';
 import { ApiClientError } from '../api/client';
@@ -13,6 +14,7 @@ import type { CounterfactualResponse, Facility, Medicine, RedistributionPlan } f
 
 export function RedistributionPage() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [facilityId, setFacilityId] = useState<string>('');
@@ -31,19 +33,54 @@ export function RedistributionPage() {
     setLoadingInit(true);
     setError(null);
     try {
-      const [facs, meds] = await Promise.all([medguardApi.listFacilities(), medguardApi.listMedicines()]);
+      const [facs, meds, preds] = await Promise.all([
+        medguardApi.listFacilities(),
+        medguardApi.listMedicines(),
+        medguardApi.listStockoutPredictions(),
+      ]);
       setFacilities(facs);
       setMedicines(meds);
-      const defaultFac = facs.find((f) => f.facility_code === 'PHC-EAST-01') || facs[0];
-      const defaultMed = meds.find((m) => m.medicine_code === 'MED-AMX-03') || meds[0];
+
+      const paramFacId = Number(searchParams.get('facility_id'));
+      const paramMedId = Number(searchParams.get('medicine_id'));
+      const paramQty = searchParams.get('qty');
+
+      const matchedFac = paramFacId ? facs.find((f) => f.id === paramFacId) : undefined;
+      const matchedMed = paramMedId ? meds.find((m) => m.id === paramMedId) : undefined;
+
+      const urgentActionable =
+        preds.find(
+          (p) =>
+            (p.risk_category === 'CRITICAL' || p.risk_category === 'HIGH') &&
+            p.avg_daily_consumption > 0 &&
+            (user?.role !== 'FACILITY_STAFF' || p.facility_id === user.facility_id),
+        ) ||
+        preds.find(
+          (p) =>
+            (p.risk_category === 'CRITICAL' || p.risk_category === 'HIGH') &&
+            (user?.role !== 'FACILITY_STAFF' || p.facility_id === user.facility_id),
+        );
+
+      const defaultFac =
+        matchedFac ||
+        (urgentActionable ? facs.find((f) => f.id === urgentActionable.facility_id) : undefined) ||
+        facs.find((f) => f.facility_code === 'PHC-EAST-01') ||
+        facs[0];
+      const defaultMed =
+        matchedMed ||
+        (urgentActionable ? meds.find((m) => m.id === urgentActionable.medicine_id) : undefined) ||
+        meds.find((m) => m.medicine_code === 'MED-PCM-05') ||
+        meds[0];
+
       if (defaultFac) setFacilityId(String(defaultFac.id));
       if (defaultMed) setMedicineId(String(defaultMed.id));
+      if (paramQty && Number(paramQty) > 0) setRequestedQty(String(Number(paramQty)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load facilities and medicines.');
     } finally {
       setLoadingInit(false);
     }
-  }, []);
+  }, [searchParams, user?.role, user?.facility_id]);
 
   useEffect(() => {
     loadOptions();
@@ -108,7 +145,7 @@ export function RedistributionPage() {
   const chartData = (counterfactual?.scenarios || []).map((s) => ({
     strategy: s.strategy,
     shortageDays: s.expected_shortage_days,
-    totalCostK: Number((s.estimated_total_cost_inr / 1000).toFixed(2)),
+    totalCostInr: Number(s.estimated_total_cost_inr.toFixed(0)),
   }));
 
   return (
@@ -329,16 +366,17 @@ export function RedistributionPage() {
           </div>
 
           <div className="grid-2" style={{ marginBottom: '1.25rem' }}>
-            <div style={{ height: 250 }}>
+            <div style={{ height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(52,59,53,0.1)" />
-                  <XAxis dataKey="strategy" stroke="#545e56" />
-                  <YAxis stroke="#545e56" />
+                  <XAxis dataKey="strategy" stroke="#545e56" tick={{ fontSize: 11 }} />
+                  <YAxis yAxisId="days" stroke="#c86d51" allowDecimals={false} />
+                  <YAxis yAxisId="cost" orientation="right" stroke="#3d6d67" allowDecimals={false} />
                   <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid rgba(52,59,53,0.18)', borderRadius: 10 }} />
                   <Legend />
-                  <Bar dataKey="shortageDays" name="Expected Shortage (Days)" fill="#c86d51" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="totalCostK" name="Est. Total Cost (INR k)" fill="#76a6a0" radius={[6, 6, 0, 0]} />
+                  <Bar yAxisId="days" dataKey="shortageDays" name="Expected Shortage (Days)" fill="#c86d51" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                  <Bar yAxisId="cost" dataKey="totalCostInr" name="Est. Total Cost (INR)" fill="#76a6a0" radius={[6, 6, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -354,35 +392,35 @@ export function RedistributionPage() {
             </div>
           </div>
 
-          <div className="table-wrap">
+          <div className="table-wrap table-compact">
             <table className="data-table">
               <caption>Comparison of expected consequences across decision strategies</caption>
               <thead>
                 <tr>
                   <th scope="col">Strategy</th>
                   <th scope="col">Feasible</th>
-                  <th scope="col">Shortage Days</th>
+                  <th scope="col">Shortage</th>
                   <th scope="col">Avail. Qty</th>
-                  <th scope="col">Delivery ETA</th>
-                  <th scope="col">Est. Total Cost</th>
-                  <th scope="col">Expiry / Supplier Risk</th>
+                  <th scope="col">ETA</th>
+                  <th scope="col">Est. Cost</th>
+                  <th scope="col">Expiry / Donor</th>
                   <th scope="col">Outcome Summary</th>
                 </tr>
               </thead>
               <tbody>
                 {counterfactual.scenarios.map((s) => (
                   <tr key={s.strategy}>
-                    <td style={{ fontWeight: 700 }}>{s.strategy}</td>
+                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{s.strategy}</td>
                     <td><StatusBadge status={s.feasible ? 'FEASIBLE' : 'BLOCKED'} /></td>
                     <td className="mono">{s.expected_shortage_days}d</td>
                     <td className="mono">{s.quantity_available_over_horizon}</td>
                     <td className="mono">{s.expected_delivery_time_hours !== null ? `${s.expected_delivery_time_hours}h` : '—'}</td>
-                    <td className="mono">INR {s.estimated_total_cost_inr.toLocaleString()}</td>
+                    <td className="mono" style={{ whiteSpace: 'nowrap' }}>INR {s.estimated_total_cost_inr.toLocaleString()}</td>
                     <td>
                       <div>{s.expiry_wastage_risk}</div>
-                      <div className="field-hint">Supplier: {s.risk_to_supplying_facility}</div>
+                      <div className="field-hint">Donor: {s.risk_to_supplying_facility}</div>
                     </td>
-                    <td style={{ maxWidth: '300px', fontSize: '0.85rem' }}>{s.summary}</td>
+                    <td style={{ minWidth: '180px', fontSize: '0.83rem' }}>{s.summary}</td>
                   </tr>
                 ))}
               </tbody>
